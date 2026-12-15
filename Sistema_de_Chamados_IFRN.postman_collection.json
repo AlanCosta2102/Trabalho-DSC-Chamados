@@ -1,0 +1,738 @@
+{
+  "info": {
+    "_postman_id": "e05b8c24-d7ca-4cc8-a540-c12c654a25b7",
+    "name": "Sistema de Chamados IFRN - API",
+    "description": "Coleção para demonstrar a API REST do Sistema de Chamados IFRN. Fluxo: login ADMIN, consultar setor/categoria, registrar SOLICITANTE, criar TECNICO, login TECNICO, abrir chamado, assumir, interagir e resolver. Configure adminPassword e confira setorId/categoriaId antes de executar.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "55963658",
+    "_collection_link": "https://go.postman.co/collection/55963658-e05b8c24-d7ca-4cc8-a540-c12c654a25b7?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "1. Autenticação e preparação",
+      "item": [
+        {
+          "name": "Login ADMIN",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Resposta HTTP bem-sucedida', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+                  "const data = pm.response.json();",
+                  "pm.expect(data.accessToken, 'accessToken').to.be.a('string').and.not.empty;",
+                  "pm.collectionVariables.set('adminToken', data.accessToken);",
+                  "pm.collectionVariables.set('tokenType', data.tokenType || 'Bearer');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"senha\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Defina adminPassword com a senha configurada no ambiente. O token será salvo em adminToken."
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar setores (ADMIN)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/setores",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "setores"
+              ]
+            },
+            "description": "Confira o ID do setor que será usado na criação do técnico e atualize setorId."
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar categorias (ADMIN)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/categorias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categorias"
+              ]
+            },
+            "description": "Confira o ID da categoria que será usada no chamado e atualize categoriaId."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. Cadastro de perfis",
+      "item": [
+        {
+          "name": "Registrar SOLICITANTE",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Resposta HTTP bem-sucedida', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+                  "const data = pm.response.json();",
+                  "pm.expect(data.accessToken, 'accessToken').to.be.a('string').and.not.empty;",
+                  "pm.collectionVariables.set('solicitanteToken', data.accessToken);",
+                  "pm.collectionVariables.set('tokenType', data.tokenType || 'Bearer');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Solicitante Postman\",\n  \"email\": \"{{solicitanteEmail}}\",\n  \"matricula\": \"{{solicitanteMatricula}}\",\n  \"senha\": \"{{solicitantePassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/registrar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "registrar"
+              ]
+            },
+            "description": "Endpoint público. Cria sempre SOLICITANTE e salva o token. Para repetir, altere email e matrícula."
+          },
+          "response": []
+        },
+        {
+          "name": "Criar TECNICO (ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Técnico criado', function () { pm.expect(pm.response.code).to.equal(201); });",
+                  "const data = pm.response.json();",
+                  "if (data.id !== undefined) pm.collectionVariables.set('tecnicoId', data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Tecnico Postman\",\n  \"email\": \"{{tecnicoEmail}}\",\n  \"matricula\": \"{{tecnicoMatricula}}\",\n  \"tipo\": \"TECNICO\",\n  \"senha\": \"{{tecnicoPassword}}\",\n  \"setorId\": {{setorId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "description": "Use um setor existente. Para repetir, altere email e matrícula."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Fluxo principal do chamado",
+      "item": [
+        {
+          "name": "Login TECNICO",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Resposta HTTP bem-sucedida', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+                  "const data = pm.response.json();",
+                  "pm.expect(data.accessToken, 'accessToken').to.be.a('string').and.not.empty;",
+                  "pm.collectionVariables.set('tecnicoToken', data.accessToken);",
+                  "pm.collectionVariables.set('tokenType', data.tokenType || 'Bearer');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{tecnicoEmail}}\",\n  \"senha\": \"{{tecnicoPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Salva o JWT em tecnicoToken."
+          },
+          "response": []
+        },
+        {
+          "name": "Abrir chamado (SOLICITANTE)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Chamado criado', function () { pm.expect(pm.response.code).to.equal(201); });",
+                  "const data = pm.response.json();",
+                  "pm.expect(data.id, 'id do chamado').to.exist;",
+                  "pm.collectionVariables.set('chamadoId', data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{solicitanteToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Computador não liga\",\n  \"descricao\": \"O computador da sala apresenta falha ao ligar.\",\n  \"local\": \"Laboratório de Informática\",\n  \"prioridade\": \"MEDIA\",\n  \"categoriaId\": {{categoriaId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chamados",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chamados"
+              ]
+            },
+            "description": "Use uma categoria existente. O ID retornado será salvo em chamadoId."
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar chamado (SOLICITANTE)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{solicitanteToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/chamados/{{chamadoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chamados",
+                "{{chamadoId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar chamados (TECNICO)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tecnicoToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tecnicoToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/chamados",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chamados"
+              ]
+            },
+            "description": "O técnico deve visualizar apenas chamados do próprio setor."
+          },
+          "response": []
+        },
+        {
+          "name": "Assumir chamado (TECNICO)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tecnicoToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/chamados/{{chamadoId}}/assumir",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chamados",
+                "{{chamadoId}}",
+                "assumir"
+              ]
+            },
+            "description": "Transição esperada: ABERTO -> EM_ATENDIMENTO."
+          },
+          "response": []
+        },
+        {
+          "name": "Interação do SOLICITANTE",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{solicitanteToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"texto\": \"Complementando: o problema começou hoje pela manhã.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chamados/{{chamadoId}}/interacoes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chamados",
+                "{{chamadoId}}",
+                "interacoes"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Interação do TECNICO",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tecnicoToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"texto\": \"Estou verificando a alimentação elétrica e os componentes.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chamados/{{chamadoId}}/interacoes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chamados",
+                "{{chamadoId}}",
+                "interacoes"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar interações",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{solicitanteToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/chamados/{{chamadoId}}/interacoes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chamados",
+                "{{chamadoId}}",
+                "interacoes"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Resolver chamado (TECNICO)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tecnicoToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"solucao\": \"Foi identificado e substituído o cabo de alimentação danificado. Equipamento testado e funcionando.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chamados/{{chamadoId}}/resolver",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chamados",
+                "{{chamadoId}}",
+                "resolver"
+              ]
+            },
+            "description": "O técnico responsável resolve o chamado. Transição esperada: EM_ATENDIMENTO -> RESOLVIDO."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4. Testes de autenticação e autorização",
+      "item": [
+        {
+          "name": "Acesso sem token (esperado 401)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/chamados",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chamados"
+              ]
+            },
+            "description": "Não envie Authorization. Resultado esperado: HTTP 401."
+          },
+          "response": []
+        },
+        {
+          "name": "SOLICITANTE tentando acessar setores (esperado 403)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{solicitanteToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/setores",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "setores"
+              ]
+            },
+            "description": "O solicitante está autenticado, mas não possui perfil ADMIN. Resultado esperado: HTTP 403."
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@ifrn.edu.br"
+    },
+    {
+      "key": "adminPassword",
+      "value": "DEFINA_A_SENHA_DO_ADMIN"
+    },
+    {
+      "key": "solicitanteEmail",
+      "value": "solicitante.postman@ifrn.edu.br"
+    },
+    {
+      "key": "solicitantePassword",
+      "value": "Solicitante2026!"
+    },
+    {
+      "key": "solicitanteMatricula",
+      "value": "POSTMAN-SOL-2026"
+    },
+    {
+      "key": "tecnicoEmail",
+      "value": "tecnico.postman@ifrn.edu.br"
+    },
+    {
+      "key": "tecnicoPassword",
+      "value": "TecnicoPostman2026!"
+    },
+    {
+      "key": "tecnicoMatricula",
+      "value": "POSTMAN-TEC-2026"
+    },
+    {
+      "key": "setorId",
+      "value": "1"
+    },
+    {
+      "key": "categoriaId",
+      "value": "1"
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "solicitanteToken",
+      "value": ""
+    },
+    {
+      "key": "tecnicoToken",
+      "value": ""
+    },
+    {
+      "key": "chamadoId",
+      "value": ""
+    },
+    {
+      "key": "tokenType",
+      "value": ""
+    },
+    {
+      "key": "tecnicoId",
+      "value": ""
+    }
+  ]
+}
