@@ -1,7 +1,9 @@
+
 package com.trabalho.sistemachamadosifrn.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
 public class CriarCategoriaRequest {
@@ -14,6 +16,7 @@ public class CriarCategoriaRequest {
         private String descricao;
 
         @NotNull(message = "O ID do setor é obrigatório")
+        @Positive(message = "O ID do setor deve ser positivo")
         private Long setorId;
 
         public CriarCategoriaRequest() {

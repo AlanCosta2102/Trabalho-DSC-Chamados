@@ -4,6 +4,7 @@ import com.trabalho.sistemachamadosifrn.model.enums.Prioridade;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.Positive;
 
 public class CriarChamadoRequest {
 
@@ -20,10 +21,8 @@ public class CriarChamadoRequest {
 
         private Prioridade prioridade;
 
-        @NotNull(message = "O ID do solicitante é obrigatório")
-        private Long solicitanteId;
-
         @NotNull(message = "O ID da categoria é obrigatório")
+        @Positive(message = "O ID da categoria deve ser positivo")
         private Long categoriaId;
 
         public CriarChamadoRequest() {
@@ -59,14 +58,6 @@ public class CriarChamadoRequest {
 
         public void setPrioridade(Prioridade prioridade) {
                 this.prioridade = prioridade;
-        }
-
-        public Long getSolicitanteId() {
-                return solicitanteId;
-        }
-
-        public void setSolicitanteId(Long solicitanteId) {
-                this.solicitanteId = solicitanteId;
         }
 
         public Long getCategoriaId() {

@@ -1,7 +1,5 @@
 package com.trabalho.sistemachamadosifrn.dto.response;
 
-import com.trabalho.sistemachamadosifrn.model.Categoria;
-
 public class CategoriaResponse {
 
     private Long id;
@@ -11,36 +9,54 @@ public class CategoriaResponse {
     private String setorNome;
     private String setorSigla;
 
-    public CategoriaResponse(Categoria categoria) {
-        this.id = categoria.getId();
-        this.nome = categoria.getNome();
-        this.descricao = categoria.getDescricao();
-        this.setorId = categoria.getSetor().getId();
-        this.setorNome = categoria.getSetor().getNome();
-        this.setorSigla = categoria.getSetor().getSigla();
+    public CategoriaResponse() {
     }
 
     public Long getId() {
         return id;
     }
 
+    public void setId(Long id) {
+        this.id = id;
+    }
+
     public String getNome() {
         return nome;
+    }
+
+    public void setNome(String nome) {
+        this.nome = nome;
     }
 
     public String getDescricao() {
         return descricao;
     }
 
+    public void setDescricao(String descricao) {
+        this.descricao = descricao;
+    }
+
     public Long getSetorId() {
         return setorId;
+    }
+
+    public void setSetorId(Long setorId) {
+        this.setorId = setorId;
     }
 
     public String getSetorNome() {
         return setorNome;
     }
 
+    public void setSetorNome(String setorNome) {
+        this.setorNome = setorNome;
+    }
+
     public String getSetorSigla() {
         return setorSigla;
+    }
+
+    public void setSetorSigla(String setorSigla) {
+        this.setorSigla = setorSigla;
     }
 }

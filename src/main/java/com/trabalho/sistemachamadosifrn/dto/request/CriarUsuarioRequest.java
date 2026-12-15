@@ -1,9 +1,11 @@
+
 package com.trabalho.sistemachamadosifrn.dto.request;
 
 import com.trabalho.sistemachamadosifrn.model.enums.TipoUsuario;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
 public class CriarUsuarioRequest {
@@ -24,6 +26,10 @@ public class CriarUsuarioRequest {
         @NotNull(message = "O tipo de usuário é obrigatório")
         private TipoUsuario tipo;
 
+        @Size(min = 8, max = 72, message = "A senha deve ter entre 8 e 72 caracteres")
+        private String senha;
+
+        @Positive(message = "O ID do setor deve ser positivo")
         private Long setorId;
 
         public CriarUsuarioRequest() {
@@ -67,5 +73,13 @@ public class CriarUsuarioRequest {
 
         public void setSetorId(Long setorId) {
                 this.setorId = setorId;
+        }
+
+        public String getSenha() {
+                return senha;
+        }
+
+        public void setSenha(String senha) {
+                this.senha = senha;
         }
 }
