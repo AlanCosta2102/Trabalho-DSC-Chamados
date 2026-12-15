@@ -1,13 +1,12 @@
-
 services:
   postgres:
     image: postgres:17
     environment:
       POSTGRES_DB: chamados_ifrn
       POSTGRES_USER: chamados
-      POSTGRES_PASSWORD: chamados_dev
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD}
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -23,7 +22,17 @@ services:
     environment:
       DB_URL: jdbc:postgresql://postgres:5432/chamados_ifrn
       DB_USERNAME: chamados
-      DB_PASSWORD: chamados_dev
+      DB_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD}
+
+      JWT_SECRET: ${JWT_SECRET:?Defina JWT_SECRET}
+      JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-86400000}
+
+      ADMIN_NAME: ${ADMIN_NAME:-Administrador do Sistema}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@ifrn.edu.br}
+      ADMIN_MATRICULA: ${ADMIN_MATRICULA:-2026000}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Defina ADMIN_PASSWORD}
+      ADMIN_RESET_PASSWORD: ${ADMIN_RESET_PASSWORD:-false}
+
     depends_on:
       postgres:
         condition: service_healthy
